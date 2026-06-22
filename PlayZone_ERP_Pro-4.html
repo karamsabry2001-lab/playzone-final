@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PlayZone ERP — نظام المحاسبة المالية</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  /* لوحة ألوان احترافية فاخرة - أزرق كحلي عميق + ذهبي */
+  --navy:#0a1628;--navy2:#132639;--navy3:#1d3650;--navy-light:#274b6d;
+  --gold:#c9982a;--gold-light:#e8c873;--gold-dark:#9c7720;--gold-bg:#fdf6e8;
+  --teal:#0f7d72;--teal-l:#e3f4f2;
+  --red:#c0392b;--red-l:#fbeae8;
+  --green:#1e8449;--green-l:#e9f7ef;
+  --gray1:#f7f8fa;--gray2:#eaecef;--gray3:#d3d7dc;--gray4:#7a8290;--gray5:#2c3038;
+  --white:#ffffff;
+  --shadow-sm:0 1px 3px rgba(10,22,40,0.08);
+  --shadow:0 4px 16px rgba(10,22,40,0.10);
+  --shadow-lg:0 12px 40px rgba(10,22,40,0.18);
+  --radius:14px;--radius-sm:8px;
+}
+body{font-family:'Cairo',sans-serif;background:var(--gray1);color:var(--gray5);display:flex;min-height:100vh;overflow-x:hidden;font-size:15px}
+
+/* ===================== LOGIN SCREEN ===================== */
+#login-screen{
+  display:flex;align-items:center;justify-content:center;min-height:100vh;width:100%;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(201,152,42,0.08) 0%, transparent 50%),
+    radial-gradient(circle at 80% 80%, rgba(201,152,42,0.06) 0%, transparent 50%),
+    linear-gradient(135deg,var(--navy) 0%, var(--navy2) 50%, #0d1f33 100%);
+  position:fixed;inset:0;z-index:999;
+}
+.login-card{
+  background:var(--white);border-radius:24px;padding:0;width:92%;max-width:440px;
+  box-shadow:var(--shadow-lg);overflow:hidden;
+}
+.login-banner{
+  background:linear-gradient(135deg,var(--navy) 0%,var(--navy3) 100%);
+  padding:38px 36px 30px;text-align:center;position:relative;
+}
+.login-banner::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:4px;
+  background:linear-gradient(90deg,var(--gold-dark),var(--gold-light),var(--gold-dark));
+}
+.login-banner .ico{font-size:2.8rem;display:block;margin-bottom:10px;filter:drop-shadow(0 2px 8px rgba(0,0,0,0.3))}
+.login-banner h1{font-size:1.5rem;font-weight:900;color:var(--white);letter-spacing:.5px}
+.login-banner p{font-size:.8rem;color:var(--gold-light);margin-top:6px;font-weight:600;letter-spacing:.5px}
+.login-body{padding:32px 36px 36px}
+.login-field{margin-bottom:18px}
+.login-field label{display:block;font-size:.8rem;font-weight:700;color:var(--gray4);margin-bottom:7px}
+.login-field input{
+  width:100%;font-family:'Cairo',sans-serif;font-size:.92rem;padding:12px 16px;
+  border:1.5px solid var(--gray3);border-radius:10px;outline:none;transition:all .2s;color:var(--gray5);background:var(--gray1);
+}
+.login-field input:focus{border-color:var(--gold);background:var(--white);box-shadow:0 0 0 3px rgba(201,152,42,0.12)}
+.login-btn{
+  width:100%;background:linear-gradient(135deg,var(--navy) 0%,var(--navy3) 100%);color:var(--white);
+  font-family:'Cairo',sans-serif;font-size:1rem;font-weight:800;padding:14px;border:none;border-radius:10px;
+  cursor:pointer;margin-top:6px;transition:all .2s;box-shadow:0 4px 14px rgba(10,22,40,0.25);
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.login-btn:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(10,22,40,0.32)}
+.login-btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+.login-error{background:var(--red-l);color:var(--red);padding:11px 14px;border-radius:8px;font-size:.83rem;margin-top:14px;display:none;font-weight:600;text-align:center}
+.login-loading{text-align:center;color:var(--gray4);font-size:.85rem;margin-top:12px;display:none}
+.login-footer{text-align:center;padding:14px;font-size:.7rem;color:var(--gray4);border-top:1px solid var(--gray2)}
+
+
+/* ===================== SIDEBAR ===================== */
+#sidebar{
+  width:264px;min-width:264px;background:linear-gradient(180deg,var(--navy) 0%,var(--navy2) 100%);
+  display:flex;flex-direction:column;position:fixed;top:0;right:0;height:100vh;z-index:100;
+  box-shadow:-2px 0 20px rgba(0,0,0,0.15);
+}
+.sb-logo{padding:24px 20px 18px;border-bottom:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;gap:12px}
+.sb-logo .logo-icon{
+  font-size:1.7rem;width:46px;height:46px;background:linear-gradient(135deg,var(--gold-dark),var(--gold));
+  border-radius:12px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(201,152,42,0.3);
+}
+.sb-logo .logo-text{color:var(--white);font-weight:900;font-size:1.05rem;line-height:1.3}
+.sb-logo .logo-sub{color:var(--gold-light);font-size:.68rem;font-weight:600;display:block;letter-spacing:.3px}
+.sb-year{padding:10px 20px;font-size:.7rem;color:var(--gray4);letter-spacing:1px;display:flex;align-items:center;gap:6px}
+.sb-year .yr-val{color:var(--gold-light);font-weight:800}
+.sb-nav{flex:1;overflow-y:auto;padding:10px 12px}
+.nav-section-label{font-size:.65rem;color:#5d7187;font-weight:700;letter-spacing:1px;padding:14px 10px 6px;text-transform:uppercase}
+.nav-item{
+  display:flex;align-items:center;gap:11px;padding:11px 14px;cursor:pointer;color:#a8b3c2;
+  font-size:.87rem;font-weight:600;border-radius:10px;transition:all .15s;user-select:none;margin-bottom:2px;
+}
+.nav-item:hover{color:var(--white);background:rgba(255,255,255,0.06)}
+.nav-item.active{color:var(--white);background:linear-gradient(135deg,rgba(201,152,42,0.18),rgba(201,152,42,0.08));box-shadow:inset 3px 0 0 var(--gold)}
+.nav-item.hidden-nav{display:none}
+.nav-item .ni{font-size:1.05rem;width:22px;text-align:center}
+.sb-bottom{padding:16px;border-top:1px solid rgba(255,255,255,0.08)}
+.company-badge{background:rgba(255,255,255,0.05);border-radius:12px;padding:10px 12px;display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.company-badge .av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--gold-dark),var(--gold));display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.company-badge .cb-name{color:var(--white);font-size:.82rem;font-weight:700}
+.company-badge .cb-role{color:var(--gold-light);font-size:.68rem;margin-top:1px}
+.logout-btn{
+  width:100%;background:rgba(192,57,43,0.12);color:#e88277;border:1px solid rgba(192,57,43,0.25);
+  border-radius:10px;padding:9px;font-family:'Cairo',sans-serif;font-size:.8rem;font-weight:700;cursor:pointer;
+  transition:all .15s;display:flex;align-items:center;justify-content:center;gap:6px;
+}
+.logout-btn:hover{background:var(--red);color:var(--white);border-color:var(--red)}
+
+/* ===================== MAIN ===================== */
+#main{margin-right:264px;flex:1;display:flex;flex-direction:column;min-height:100vh}
+#topbar{
+  background:var(--white);border-bottom:1px solid var(--gray2);padding:16px 30px;
+  display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;box-shadow:var(--shadow-sm);
+}
+#topbar h2{font-size:1.2rem;font-weight:800;color:var(--navy);display:flex;align-items:center;gap:10px}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.fiscal-badge{background:var(--gold-bg);color:var(--gold-dark);font-size:.78rem;font-weight:700;padding:6px 14px;border-radius:20px;border:1px solid #f0dca8}
+.role-badge{font-size:.74rem;font-weight:700;padding:5px 13px;border-radius:20px}
+.role-admin{background:var(--navy);color:var(--white)}
+.role-manager{background:var(--teal-l);color:var(--teal)}
+.role-accountant{background:var(--gold-bg);color:var(--gold-dark)}
+.btn{display:inline-flex;align-items:center;gap:7px;font-family:'Cairo',sans-serif;font-size:.84rem;font-weight:700;padding:9px 18px;border-radius:10px;border:none;cursor:pointer;transition:all .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn-gold{background:linear-gradient(135deg,var(--gold-dark),var(--gold));color:var(--white);box-shadow:0 3px 10px rgba(201,152,42,0.3)}
+.btn-navy{background:var(--navy);color:var(--white)}
+.btn-ghost{background:var(--gray2);color:var(--gray5)}
+.btn-red{background:var(--red);color:var(--white)}
+.btn-green{background:var(--green);color:var(--white)}
+.btn-teal{background:var(--teal);color:var(--white)}
+.btn-sm{font-size:.76rem;padding:6px 12px;border-radius:8px}
+#content{padding:28px 30px;flex:1}
+
+/* ===================== KPI CARDS ===================== */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:18px;margin-bottom:26px}
+.kpi-card{background:var(--white);border-radius:var(--radius);padding:20px 22px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.kpi-card::before{content:'';position:absolute;top:0;right:0;width:5px;height:100%;background:var(--gray3)}
+.kpi-card.kc-gold::before{background:linear-gradient(180deg,var(--gold-dark),var(--gold))}
+.kpi-card.kc-green::before{background:var(--green)}
+.kpi-card.kc-red::before{background:var(--red)}
+.kpi-card.kc-teal::before{background:var(--teal)}
+.kpi-card.kc-navy::before{background:var(--navy)}
+.kc-label{font-size:.72rem;color:var(--gray4);font-weight:700;letter-spacing:.4px;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.kc-value{font-size:1.65rem;font-weight:900;color:var(--gray5);letter-spacing:-.5px}
+.kc-sub{font-size:.72rem;color:var(--gray4);margin-top:4px}
+
+.card{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:22px;overflow:hidden}
+.card-head{padding:16px 22px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--gray2);flex-wrap:wrap;gap:10px}
+.card-head h3{font-size:1rem;font-weight:800;color:var(--navy);display:flex;align-items:center;gap:8px}
+.card-body{padding:22px}
+
+/* ===================== TABLE ===================== */
+.tbl{width:100%;border-collapse:collapse;font-size:.85rem}
+.tbl th{background:var(--gray1);color:var(--gray4);font-size:.71rem;font-weight:700;letter-spacing:.3px;padding:12px 14px;text-align:right;border-bottom:2px solid var(--gray2)}
+.tbl td{padding:12px 14px;border-bottom:1px solid var(--gray2);color:var(--gray5);vertical-align:middle}
+.tbl tr:hover td{background:#fafbfd}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{text-align:left;font-weight:700;direction:ltr}
+.tbl .pos{color:var(--green)}
+.tbl .neg{color:var(--red)}
+.badge{display:inline-block;font-size:.7rem;font-weight:700;padding:3px 10px;border-radius:10px}
+.badge-green{background:var(--green-l);color:var(--green)}
+.badge-red{background:var(--red-l);color:var(--red)}
+.badge-gold{background:var(--gold-bg);color:var(--gold-dark)}
+.badge-teal{background:var(--teal-l);color:var(--teal)}
+.badge-navy{background:var(--navy2);color:var(--white)}
+
+/* ===================== FORM ===================== */
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-group label{font-size:.79rem;font-weight:700;color:var(--gray4)}
+.form-group input,.form-group select,.form-group textarea{font-family:'Cairo',sans-serif;font-size:.86rem;padding:9px 13px;border:1.5px solid var(--gray3);border-radius:9px;color:var(--gray5);background:var(--white);outline:none;transition:border .15s}
+.form-group input:focus,.form-group select:focus{border-color:var(--gold)}
+.alert{padding:11px 15px;border-radius:9px;font-size:.84rem;margin-bottom:14px;font-weight:600}
+.alert-info{background:var(--teal-l);color:var(--teal)}
+.alert-warn{background:var(--gold-bg);color:var(--gold-dark)}
+
+/* ===================== BALANCE SHEET ===================== */
+.bs-section{margin-bottom:18px;border-radius:10px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.06)}
+.bs-section-title{background:var(--navy);color:var(--white);padding:10px 16px;font-weight:700;font-size:.86rem}
+.bs-row{display:flex;justify-content:space-between;padding:9px 16px;border-bottom:1px solid var(--gray2);font-size:.85rem;background:var(--white)}
+.bs-row:nth-child(even){background:var(--gray1)}
+.bs-total{display:flex;justify-content:space-between;padding:11px 16px;font-weight:800;background:linear-gradient(135deg,var(--navy3),var(--navy2));color:var(--white);font-size:.92rem}
+.bs-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+
+/* ===================== MODAL ===================== */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(10,22,40,.55);z-index:200;align-items:center;justify-content:center;backdrop-filter:blur(2px)}
+.modal-overlay.open{display:flex}
+.modal{background:var(--white);border-radius:18px;padding:28px;width:92%;max-width:540px;max-height:90vh;overflow-y:auto;position:relative;box-shadow:var(--shadow-lg)}
+.modal h3{font-size:1.05rem;font-weight:800;color:var(--navy);margin-bottom:18px;display:flex;align-items:center;gap:8px}
+.modal-close{position:absolute;top:18px;left:18px;background:var(--gray2);border:none;border-radius:50%;width:30px;height:30px;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.modal-close:hover{background:var(--red);color:var(--white)}
+
+/* ===================== LOADING ===================== */
+.spinner{display:inline-block;width:22px;height:22px;border:3px solid var(--gray3);border-top-color:var(--gold);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-overlay{position:fixed;inset:0;background:rgba(10,22,40,.25);backdrop-filter:blur(3px);z-index:500;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px}
+.loading-overlay .box{background:var(--white);padding:24px 36px;border-radius:16px;display:flex;flex-direction:column;align-items:center;gap:12px;box-shadow:var(--shadow-lg)}
+.loading-overlay p{color:var(--navy);font-weight:700;font-size:.9rem}
+
+/* ===================== CHARTS ===================== */
+.mini-bars{display:flex;align-items:flex-end;gap:7px;height:90px;padding-top:10px}
+.mini-bar-wrap{display:flex;flex-direction:column;align-items:center;gap:5px;flex:1}
+.mini-bar{width:100%;background:linear-gradient(180deg,var(--gold-light),var(--gold-dark));border-radius:5px 5px 0 0;transition:height .4s;min-height:3px}
+.mini-bar-label{font-size:.63rem;color:var(--gray4);text-align:center}
+
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:900px){.two-col{grid-template-columns:1fr}.bs-grid{grid-template-columns:1fr}#sidebar{width:220px;min-width:220px}#main{margin-right:220px}}
+
+/* ===================== TOAST ===================== */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:13px 26px;border-radius:12px;font-family:'Cairo',sans-serif;font-weight:700;font-size:.87rem;z-index:9999;box-shadow:0 8px 24px rgba(0,0,0,.25);display:flex;align-items:center;gap:8px;animation:toastIn .3s ease}
+@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+
+/* ===================== FOOTER (App + Print) ===================== */
+.app-footer{
+  text-align:center;padding:18px;font-size:.72rem;color:var(--gray4);border-top:1px solid var(--gray2);
+  background:var(--white);margin-top:auto;
+}
+.app-footer b{color:var(--navy)}
+.dev-credit{display:inline-flex;align-items:center;gap:6px}
+
+.print-header{display:none}
+.print-footer{display:none}
+
+/* ===================== PRINT - شيك احترافي ===================== */
+@media print{
+  @page{margin:14mm 12mm;size:A4}
+  #sidebar,#topbar,.btn,.no-print,#login-screen,.loading-overlay,.app-footer{display:none!important}
+  #main{margin-right:0}
+  #content{padding:0}
+  body{background:white;font-size:12.5px}
+  .card{box-shadow:none;border:1px solid #ccc;break-inside:avoid;margin-bottom:14px;border-radius:6px}
+  .kpi-card{box-shadow:none;border:1px solid #ddd}
+  .print-header{
+    display:flex!important;align-items:center;justify-content:space-between;
+    border-bottom:3px solid var(--navy);padding-bottom:14px;margin-bottom:18px;
+  }
+  .print-header .ph-left{display:flex;align-items:center;gap:14px}
+  .print-header .ph-icon{font-size:2.2rem}
+  .print-header h1{font-size:1.3rem;color:var(--navy);font-weight:900}
+  .print-header p{font-size:.78rem;color:#555;margin-top:2px}
+  .print-header .ph-right{text-align:left;font-size:.78rem;color:#555}
+  .print-header .ph-right .doc-title{font-size:1rem;font-weight:800;color:var(--navy);margin-bottom:4px}
+  .print-footer{
+    display:flex!important;justify-content:space-between;align-items:center;
+    border-top:2px solid var(--navy);margin-top:24px;padding-top:10px;font-size:.7rem;color:#555;
+  }
+  .print-footer .dev-credit{font-weight:700;color:var(--navy)}
+}
+
+.page{display:none}
+.page.active{display:flex;flex-direction:column;min-height:calc(100vh - 140px)}
+</style>
+</head>
+<body>
+
+<!-- ===================== LOGIN SCREEN ===================== -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-banner">
+      <span class="ico">🧸</span>
+      <h1>PlayZone ERP</h1>
+      <p>نظام المحاسبة المالية المتكامل</p>
+    </div>
+    <div class="login-body">
+      <div class="login-field">
+        <label>اسم المستخدم</label>
+        <input type="text" id="login-user" placeholder="admin" autocomplete="username">
+      </div>
+      <div class="login-field">
+        <label>كلمة المرور</label>
+        <input type="password" id="login-pass" placeholder="••••••" autocomplete="current-password">
+      </div>
+      <button class="login-btn" id="login-btn" onclick="doLogin()">🔐 تسجيل الدخول</button>
+      <div class="login-error" id="login-error">❌ اسم المستخدم أو كلمة المرور غير صحيحة</div>
+      <div class="login-loading" id="login-loading">⏳ جاري تسجيل الدخول...</div>
+    </div>
+    <div class="login-footer">تطوير: كرم صبري — 01222651106</div>
+  </div>
+</div>
+
+<div class="loading-overlay" id="loading-overlay" style="display:none">
+  <div class="box"><div class="spinner"></div><p id="loading-text">جاري التحميل...</p></div>
+</div>
+
+<!-- ===================== SIDEBAR ===================== -->
+<nav id="sidebar" style="display:none">
+  <div class="sb-logo">
+    <div class="logo-icon">🧸</div>
+    <div class="logo-text">PlayZone ERP<span class="logo-sub">نظام المحاسبة المالية</span></div>
+  </div>
+  <div class="sb-year">📅 السنة المالية: <span class="yr-val" id="sb-year-label">2025</span></div>
+  <div class="sb-nav">
+    <div class="nav-section-label">عام</div>
+    <div class="nav-item active" onclick="showPage('dashboard')"><span class="ni">📊</span> لوحة التحكم</div>
+    <div class="nav-item" onclick="showPage('branches')" id="nav-branches"><span class="ni">🏢</span> الفروع</div>
+
+    <div class="nav-section-label">العمليات</div>
+    <div class="nav-item" onclick="showPage('inventory')"><span class="ni">📦</span> المخزون</div>
+    <div class="nav-item" onclick="showPage('sales')"><span class="ni">🛒</span> المبيعات</div>
+    <div class="nav-item" onclick="showPage('purchases')" id="nav-purchases"><span class="ni">🚚</span> المشتريات</div>
+
+    <div class="nav-section-label">المالية</div>
+    <div class="nav-item" onclick="showPage('expenses')" id="nav-expenses"><span class="ni">📤</span> المصروفات</div>
+    <div class="nav-item" onclick="showPage('payroll')" id="nav-payroll"><span class="ni">👥</span> الرواتب</div>
+    <div class="nav-item" onclick="showPage('treasury')" id="nav-treasury"><span class="ni">🏦</span> الخزينة والبنك</div>
+
+    <div class="nav-section-label">التقارير</div>
+    <div class="nav-item" onclick="showPage('pl')"><span class="ni">📈</span> قائمة الدخل</div>
+    <div class="nav-item" onclick="showPage('balance')"><span class="ni">⚖️</span> الميزانية العمومية</div>
+    <div class="nav-item" onclick="showPage('branches-report')"><span class="ni">🗺️</span> تقرير الفروع</div>
+    <div class="nav-item" onclick="showPage('cashflow')" id="nav-cashflow"><span class="ni">💹</span> التدفقات النقدية</div>
+
+    <div class="nav-section-label">النظام</div>
+    <div class="nav-item" onclick="showPage('settings')" id="nav-settings"><span class="ni">⚙️</span> الإعدادات</div>
+  </div>
+  <div class="sb-bottom">
+    <div class="company-badge">
+      <span class="av">👔</span>
+      <div><div class="cb-name" id="sb-company-name">PlayZone</div><div class="cb-role" id="sb-user-role">—</div></div>
+    </div>
+    <button class="logout-btn" onclick="doLogout()">🚪 تسجيل الخروج</button>
+  </div>
+</nav>
+
+<!-- ===================== MAIN ===================== -->
+<div id="main" style="display:none">
+  <div id="topbar">
+    <h2 id="page-title">📊 لوحة التحكم</h2>
+    <div class="topbar-right">
+      <span class="role-badge" id="role-badge-top">—</span>
+      <span class="fiscal-badge" id="fiscal-badge">📅 2025</span>
+      <button class="btn btn-gold" id="topbar-action" style="display:none">＋ إضافة</button>
+      <button class="btn btn-ghost no-print" onclick="window.print()">🖨️ طباعة</button>
+    </div>
+  </div>
+  <div id="content">
+
+    <!-- ===================== DASHBOARD ===================== -->
+    <div class="page active" id="page-dashboard">
+      <div class="print-header">
+        <div class="ph-left"><span class="ph-icon">🧸</span><div><h1 id="ph-company-1">PlayZone للألعاب</h1><p>تقرير لوحة التحكم العامة</p></div></div>
+        <div class="ph-right"><div class="doc-title">لوحة التحكم</div><div id="ph-date-1"></div></div>
+      </div>
+      <div class="kpi-grid" id="kpi-grid"></div>
+      <div class="two-col">
+        <div class="card"><div class="card-head"><h3>📊 المبيعات الشهرية</h3></div><div class="card-body"><div class="mini-bars" id="monthly-chart"></div></div></div>
+        <div class="card"><div class="card-head"><h3>🏢 أداء الفروع</h3></div><div class="card-body"><div id="branch-perf-list"></div></div></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>📋 آخر العمليات</h3></div>
+        <div class="card-body" style="padding:0">
+          <table class="tbl"><thead><tr><th>التاريخ</th><th>النوع</th><th>الوصف</th><th>الفرع</th><th>المبلغ</th></tr></thead><tbody id="recent-ops-body"></tbody></table>
+        </div>
+      </div>
+      <div class="print-footer"><span>طُبع في: <span id="pf-date-1"></span></span><span class="dev-credit">تطوير: كرم صبري — 01222651106</span></div>
+    </div>
+
+    <!-- ===================== BRANCHES ===================== -->
+    <div class="page" id="page-branches">
+      <div class="print-header"><div class="ph-left"><span class="ph-icon">🧸</span><div><h1 id="ph-company-2">PlayZone للألعاب</h1><p>تقرير الفروع</p></div></div><div class="ph-right"><div class="doc-title">إدارة الفروع</div><div id="ph-date-2"></div></div></div>
+      <div class="card">
+        <div class="card-head"><h3>🏢 إدارة الفروع</h3><button class="btn btn-gold btn-sm" onclick="openModal('modal-branch')">＋ فرع جديد</button></div>
+        <div class="card-body" style="padding:0">
+          <table class="tbl"><thead><tr><th>#</th><th>اسم الفرع</th><th>الموقع</th><th>مدير الفرع</th><th>الحالة</th><th>إجمالي المبيعات</th><th>إجراء</th></tr></thead><tbody id="branches-body"></tbody></table>
+        </div>
+      </div>
+      <div class="print-footer"><span>طُبع في: <span id="pf-date-2"></span></span><span class="dev-credit">تطوير: كرم صبري — 01222651106</span></div>
+    </div>
+
+    <!-- ===================== INVENTORY ===================== -->
+    <div class="page" id="page-inventory">
+      <div class="print-header"><div class="ph-left"><span class="ph-icon">🧸</span><div><h1 id="ph-company-3">PlayZone للألعاب</h1><p>تقرير المخزون</p></div></div><div class="ph-right"><div class="doc-title">حالة المخزون</div><div id="ph-date-3"></div></div></div>
+      <div class="card">
+        <div class="card-head">
+          <h3>📦 المخزون</h3>
+          <div style="display:flex;gap:8px" class="no-print">
+            <select id="inv-branch-filter" onchange="renderInventory()" style="font-family:'Cairo',sans-serif;font-size:.82rem;padding:6px 12px;border:1.5px solid var(--gray3);border-radius:9px"><option value="">كل الفروع</option></select>
+            <button class="btn btn-gold btn-sm" onclick="openModal('modal-product')">＋ منتج جديد</button>
+          </div>
+        </div>
+        <div class="card-body" style="padding:0">
+          <table class="tbl"><thead><tr><th>كود</th><th>المنتج</th><th>الفئة</th><th>الفرع</th><th>التكلفة</th><th>البيع</th><th>الكمية</th><th>القيمة</th><th class="no-print">إجراء</th></tr></thead><tbody id="inv-body"></tbody></table>
+        </div>
+      </div>
+      <div class="print-footer"><span>طُبع في: <span id="pf-date-3"></span></span><span class="dev-credit">تطوير: كرم صبري — 01222651106</span></div>
+    </div>
+
+    <!-- ===================== SALES ===================== -->
+    <div class="page" id="page-sales">
+      <div class="print-header"><div class="ph-left"><span class="ph-icon">🧸</span><div><h1 id="ph-company-4">PlayZone للألعاب</h1><p>سجل المبيعات</p></div></div><div class="ph-right"><div class="doc-title">تقرير المبيعات</div><div id="ph-date-4"></div></div></div>
+      <div class="kpi-grid" id="sales-kpi"></div>
+      <div class="card">
+        <div class="card-head">
+          <h3>🛒 سجل المبيعات</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap" class="no-print">
+            <input type="month" id="sales-month-filter" onchange="renderSales()" style="font-family:'Cairo',sans-serif;font-size:.82rem;padding:6px 12px;border:1.5px solid var(--gray3);border-radius:9px">
+            <select id="sales-branch-filter" onchange="renderSales()" style="font-family:'Cairo',sans-serif;font-size:.82rem;padding:6px 12px;border:1.5px solid var(--gray3);border-radius:9px"><option value="">كل الفروع</option></select>
+            <button class="btn btn-gold btn-sm" onclick="openModal('modal-sale')">＋ بيع جديد</button>
+          </div>
+        </div>
+        <div class="card-body" style="padding:0">
+          <table class="tbl"><thead><tr><th>التاريخ</th><th>المنتج</th><th>الفرع</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th><th>الدفع</th><th class="no-print">إجراء</th></tr></thead><tbody id="sales-body"></tbody></table>
+        </div>
+      </div>
+      <div class="print-footer"><span>طُبع في: <span id="pf-date-4"></span></span><span class="dev-credit">تطوير: كرم صبري — 01222651106</span></div>
+    </div>
+
+    <!-- ===================== PURCHASES ===================== -->
+    <div class="page" id="page-purchases">
+      <div class="print-header"><div class="ph-left"><span class="ph-icon">🧸</span><div><h1 id="ph-company-5">PlayZone للألعاب</h1><p>سجل المشتريات</p></div></div><div class="ph-right"><div class="doc-title">تقرير المشتريات</div><div id="ph-date-5"></div></div></div>
+      <div class="card">
+        <div class="card-head"><h3>🚚 المشتريات</h3><button class="btn btn-gold btn-sm no-print" onclick="openModal('modal-purchase')">＋ فاتورة شراء</button></div>
+        <div class="card-body" style="padding:0">
+          <table class="tbl"><thead><tr><th>التاريخ</th><th>المورد</th><th>المنتج</th><th>الفرع</th><th>الكمية</th><th>الإجمالي</th><th>الحالة</th><th class="no-print">إجراء</th></tr></thead><tbody id="purchases-body"></tbody></table>
+        </div>
+      </div>
+      <div class="print-footer"><span>طُبع في: <span id="pf-date-5"></span></span><span class="dev-credit">تطوير: كرم صبري — 01222651106</span></div>
+    </div>
+
+    <!-- ===================== EXPENSES ===================== -->
+    <div class="page" id="page-expenses">
+      <div class="print-header"><div class="ph-left"><span class="ph-icon">🧸</span><div><h1 id="ph-company-6">PlayZone للألعاب</h1><p>سجل المصروفات</p></div></div><div class="ph-right"><div class="doc-title">تقرير المصروفات</div><div id="ph-date-6"></div></div></div>
+      <div class="kpi-grid" id="exp-kpi"></div>
+      <div class="card">
+        <div class="card-head">
+          <h3>📤 المصروفات</h3>
+          <div style="display:flex;gap:8px" class="no-print">
+            <select id="exp-branch-filter" onchange="renderExpenses()" style="font-family:'Cairo',sans-serif;font-size:.82rem;padding:6px 12px;border:1.5px solid var(--gray3);border-radius:9px"><option value="">كل الفروع</option></select>
+            <button class="btn btn-gold btn-sm" onclick="openModal('modal-expense')">＋ مصروف جديد</button>
+          </div>
+        </div>
+        <div class="card-body" style="padding:0">
+          <table class="tbl"><thead><tr><th>التاريخ</th><th>البيان</th><th>الفئة</th><th>الفرع</th><th>المبلغ</th><th class="no-print">إجراء</th></tr></thead><tbody id="expenses-body"></tbody></table>
+        </div>
+      </div>
+      <div class="print-footer"><span>طُبع في: <span id="pf-date-6"></span></span><span class="dev-credit">تطوير: كرم صبري — 01222651106</span></div>
+    </div>
+
+    <!-- ===================== PAYROLL (مع الخصومات) ===================== -->
+    <div class="page" id="page-payroll">
+      <div class="print-header"><div class="ph-left"><span class="ph-icon">🧸</span><div><h1 id="ph-company-7">PlayZone للألعاب</h1><p>كشف رواتب الموظفين</p></div></div><div class="ph-right"><div class="doc-title">كشف الرواتب</div><div id="ph-date-7"></div></div></div>
+      <div class="card">
+        <div class="card-head"><h3>👥 الموظفون</h3><button class="btn btn-gold btn-sm no-print" onclick="openModal('modal-employee')">＋ موظف جديد</button></div>
+        <div class="card-body" style="padding:0">
+          <table class="tbl"><thead><tr><th>الاسم</th><th>الوظيفة</th><th>الفرع</th><th>الأساسي</th><th>البدلات</th><th>الخصومات</th><th>الصافي</th><th class="no-print">إجراء</th></tr></thead><tbody id="employees-body"></tbody></table>
+        </div>
+      </div>
+      <div class="card no-print">
+        <div class="card-head"><h3>💳 صرف الرواتب الشهري</h3><button class="btn btn-green btn-sm" onclick="processPayroll()">✔ صرف رواتب الشهر</button></div>
+        <div class="card-body">
+          <div class="form-grid"><div class="form-group"><label>الشهر</label><input type="month" id="payroll-month"></div></div>
+          <div id="payroll-summary" style="margin-top:14px"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>📜 سجل صرف الرواتب</h3></div>
+        <div class="card-body" style="padding:0">
+          <table class="tbl"><thead><tr><th>الشهر</th><th>عدد الموظفين</th><th>الإجمالي قبل الخصم</th><th>الخصومات</th><th>الصافي المصروف</th><th>تاريخ الصرف</th></tr></thead><tbody id="payroll-runs-body"></tbody></table>
+        </div>
+      </div>
+      <div class="print-footer"><span>طُبع في: <span id="pf-date-7"></span></span><span class="dev-credit">تطوير: كرم صبري — 01222651106</span></div>
+    </div>
+
+    <!-- ===================== TREASURY ===================== -->
+    <div class="page" id="page-treasury">
+      <div class="print-header"><div class="ph-left"><span class="ph-icon">🧸</span><div><h1 id="ph-company-8">PlayZone للألعاب</h1><p>دفتر الخزينة والبنك</p></div></div><div class="ph-right"><div class="doc-title">القيود اليومية</div><div id="ph-date-8"></div></div></div>
+      <div class="kpi-grid" id="treasury-kpi"></div>
+      <div class="card">
+        <div class="card-head"><h3>🏦 القيود اليومية</h3><button class="btn btn-gold btn-sm no-print" onclick="openModal('modal-journal')">＋ قيد جديد</button></div>
+        <div class="card-body" style="padding:0">
+          <table class="tbl"><thead><tr><th>التاريخ</th><th>البيان</th><th>مدين</th><th>دائن</th><th>الرصيد</th><th class="no-print">إجراء</th></tr></thead><tbody id="journal-body"></tbody></table>
+        </div>
+      </div>
+      <div class="print-footer"><span>طُبع في: <span id="pf-date-8"></span></span><span class="dev-credit">تطوير: كرم صبري — 01222651106</span></div>
+    </div>
+
+    <!-- ===================== P&L ===================== -->
+    <div class="page" id="page-pl">
+      <div class="print-header"><div class="ph-left"><span class="ph-icon">🧸</span><div><h1 id="ph-company-9">PlayZone للألعاب</h1><p>قائمة الدخل (الأرباح والخسائر)</p></div></div><div class="ph-right"><div class="doc-title">قائمة الدخل</div><div id="ph-date-9"></div></div></div>
+      <div class="card">
+        <div class="card-head">
+          <h3>📈 قائمة الدخل</h3>
+          <div style="display:flex;gap:8px" class="no-print">
+            <select id="pl-branch" onchange="renderPL()" style="font-family:'Cairo',sans-serif;font-size:.82rem;padding:6px 12px;border:1.5px solid var(--gray3);border-radius:9px"><option value="">الشركة كلها</option></select>
+            <button class="btn btn-ghost btn-sm" onclick="window.print()">🖨️ طباعة</button>
+          </div>
+        </div>
+        <div class="card-body" id="pl-body"></div>
+      </div>
+      <div class="print-footer"><span>طُبع في: <span id="pf-date-9"></span></span><span class="dev-credit">تطوير: كرم صبري — 01222651106</span></div>
+    </div>
+
+    <!-- ===================== BALANCE SHEET ===================== -->
+    <div class="page" id="page-balance">
+      <div class="print-header"><div class="ph-left"><span class="ph-icon">🧸</span><div><h1 id="ph-company-10">PlayZone للألعاب</h1><p>الميزانية العمومية</p></div></div><div class="ph-right"><div class="doc-title">الميزانية العمومية</div><div id="ph-date-10"></div></div></div>
+      <div class="card">
+        <div class="card-head"><h3>⚖️ الميزانية العمومية — <span id="balance-year"></span></h3><button class="btn btn-ghost btn-sm no-print" onclick="window.print()">🖨️ طباعة</button></div>
+        <div class="card-body" id="balance-body"></div>
+      </div>
+      <div class="print-footer"><span>طُبع في: <span id="pf-date-10"></span></span><span class="dev-credit">تطوير: كرم صبري — 01222651106</span></div>
+    </div>
+
+    <!-- ===================== BRANCHES REPORT ===================== -->
+    <div class="page" id="page-branches-report">
+      <div class="print-header"><div class="ph-left"><span class="ph-icon">🧸</span><div><h1 id="ph-company-11">PlayZone للألعاب</h1><p>مقارنة أداء الفروع</p></div></div><div class="ph-right"><div class="doc-title">تقرير الفروع المقارن</div><div id="ph-date-11"></div></div></div>
+      <div class="card"><div class="card-head"><h3>🗺️ مقارنة أداء الفروع</h3></div><div class="card-body" id="branches-report-body"></div></div>
+      <div class="print-footer"><span>طُبع في: <span id="pf-date-11"></span></span><span class="dev-credit">تطوير: كرم صبري — 01222651106</span></div>
+    </div>
+
+    <!-- ===================== CASH FLOW ===================== -->
+    <div class="page" id="page-cashflow">
+      <div class="print-header"><div class="ph-left"><span class="ph-icon">🧸</span><div><h1 id="ph-company-12">PlayZone للألعاب</h1><p>قائمة التدفقات النقدية</p></div></div><div class="ph-right"><div class="doc-title">التدفقات النقدية</div><div id="ph-date-12"></div></div></div>
+      <div class="card"><div class="card-head"><h3>💹 التدفقات النقدية الشهرية</h3></div><div class="card-body" id="cashflow-body"></div></div>
+      <div class="print-footer"><span>طُبع في: <span id="pf-date-12"></span></span><span class="dev-credit">تطوير: كرم صبري — 01222651106</span></div>
+    </div>
+
+    <!-- ===================== SETTINGS ===================== -->
+    <div class="page" id="page-settings">
+      <div class="card">
+        <div class="card-head"><h3>⚙️ إعدادات الشركة</h3></div>
+        <div class="card-body">
+          <div class="form-grid">
+            <div class="form-group"><label>اسم الشركة</label><input type="text" id="set-company"></div>
+            <div class="form-group"><label>السنة المالية</label><input type="number" id="set-year" min="2020" max="2035"></div>
+            <div class="form-group"><label>العملة</label><select id="set-currency"><option value="ر.س">ر.س (ريال)</option><option value="ج.م">ج.م (جنيه)</option><option value="د.إ">د.إ (درهم)</option><option value="د.ك">د.ك (دينار)</option></select></div>
+            <div class="form-group"><label>رأس المال المبدئي</label><input type="number" id="set-capital" step="1000"></div>
+          </div>
+          <div style="margin-top:18px"><button class="btn btn-gold" onclick="saveSettings()">💾 حفظ الإعدادات</button></div>
+        </div>
+      </div>
+      <div class="card" id="users-mgmt-card">
+        <div class="card-head"><h3>👤 إدارة المستخدمين والصلاحيات</h3></div>
+        <div class="card-body">
+          <table class="tbl">
+            <thead><tr><th>المستخدم</th><th>الدور</th><th>الصلاحيات</th></tr></thead>
+            <tbody>
+              <tr><td><strong>admin</strong></td><td><span class="badge badge-navy">مدير عام</span></td><td>كل الصلاحيات بدون استثناء</td></tr>
+              <tr><td><strong>manager</strong></td><td><span class="badge badge-teal">مدير فرع</span></td><td>المبيعات، المخزون، المشتريات، الموظفون، التقارير</td></tr>
+              <tr><td><strong>accountant</strong></td><td><span class="badge badge-gold">محاسب</span></td><td>المصروفات، الخزينة، التقارير المالية</td></tr>
+            </tbody>
+          </table>
+          <div class="alert alert-info" style="margin-top:14px">💡 لتغيير كلمات المرور أو إضافة مستخدمين جدد، تواصل مع المطور.</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>💾 نسخة احتياطية من البيانات</h3></div>
+        <div class="card-body">
+          <p style="font-size:.85rem;color:var(--gray4);margin-bottom:14px">يمكنك تحميل نسخة احتياطية كاملة من جميع بيانات النظام بصيغة JSON في أي وقت.</p>
+          <button class="btn btn-teal" onclick="downloadBackup()">⬇️ تحميل نسخة احتياطية</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <div class="app-footer no-print">
+    <span class="dev-credit">🧑‍💻 تطوير: <b>كرم صبري</b> — 01222651106</span>
+  </div>
+</div>
+
+<!-- ===================== MODALS ===================== -->
+<div class="modal-overlay" id="modal-branch">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-branch')">✕</button>
+    <h3>🏢 فرع جديد</h3>
+    <div class="form-grid">
+      <div class="form-group"><label>اسم الفرع</label><input type="text" id="br-name" placeholder="فرع المدينة"></div>
+      <div class="form-group"><label>الموقع</label><input type="text" id="br-loc" placeholder="الرياض - العليا"></div>
+      <div class="form-group"><label>مدير الفرع</label><input type="text" id="br-mgr" placeholder="أحمد محمد"></div>
+      <div class="form-group"><label>تاريخ الافتتاح</label><input type="date" id="br-date"></div>
+      <div class="form-group"><label>رأس مال الفرع</label><input type="number" id="br-capital" placeholder="0" step="1000"></div>
+      <div class="form-group"><label>الحالة</label><select id="br-status"><option value="نشط">نشط</option><option value="مغلق مؤقتاً">مغلق مؤقتاً</option></select></div>
+    </div>
+    <div style="margin-top:18px;display:flex;gap:10px"><button class="btn btn-gold" onclick="saveBranch()">💾 حفظ</button><button class="btn btn-ghost" onclick="closeModal('modal-branch')">إلغاء</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-product">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-product')">✕</button>
+    <h3>📦 منتج جديد</h3>
+    <div class="form-grid">
+      <div class="form-group"><label>كود المنتج</label><input type="text" id="pr-code" placeholder="TY-001"></div>
+      <div class="form-group"><label>اسم المنتج</label><input type="text" id="pr-name" placeholder="سيارة ريموت كنترول"></div>
+      <div class="form-group"><label>الفئة</label><select id="pr-cat"><option>ألعاب إلكترونية</option><option>ألعاب خشبية</option><option>ألعاب تعليمية</option><option>ألعاب رياضية</option><option>دمى وشخصيات</option><option>ألعاب تركيب</option><option>أخرى</option></select></div>
+      <div class="form-group"><label>الفرع</label><select id="pr-branch"></select></div>
+      <div class="form-group"><label>سعر التكلفة</label><input type="number" id="pr-cost" placeholder="0" step="0.01"></div>
+      <div class="form-group"><label>سعر البيع</label><input type="number" id="pr-price" placeholder="0" step="0.01"></div>
+      <div class="form-group"><label>الكمية الأولية</label><input type="number" id="pr-qty" placeholder="0" min="0"></div>
+      <div class="form-group"><label>الحد الأدنى للمخزون</label><input type="number" id="pr-min" placeholder="5" min="0"></div>
+    </div>
+    <div style="margin-top:18px;display:flex;gap:10px"><button class="btn btn-gold" onclick="saveProduct()">💾 حفظ</button><button class="btn btn-ghost" onclick="closeModal('modal-product')">إلغاء</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-sale">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-sale')">✕</button>
+    <h3>🛒 تسجيل مبيعة</h3>
+    <div class="form-grid">
+      <div class="form-group"><label>التاريخ</label><input type="date" id="sl-date"></div>
+      <div class="form-group"><label>الفرع</label><select id="sl-branch" onchange="fillSaleProducts()"></select></div>
+      <div class="form-group"><label>المنتج</label><select id="sl-product" onchange="fillSalePrice()"></select></div>
+      <div class="form-group"><label>الكمية</label><input type="number" id="sl-qty" value="1" min="1" oninput="calcSaleTotal()"></div>
+      <div class="form-group"><label>سعر الوحدة</label><input type="number" id="sl-price" step="0.01" oninput="calcSaleTotal()"></div>
+      <div class="form-group"><label>طريقة الدفع</label><select id="sl-pay"><option>نقدي</option><option>بطاقة</option><option>تحويل بنكي</option></select></div>
+    </div>
+    <div class="alert alert-info" style="margin-top:14px">💰 الإجمالي: <strong id="sl-total">0.00</strong></div>
+    <div style="display:flex;gap:10px"><button class="btn btn-gold" onclick="saveSale()">💾 تسجيل</button><button class="btn btn-ghost" onclick="closeModal('modal-sale')">إلغاء</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-purchase">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-purchase')">✕</button>
+    <h3>🚚 فاتورة مشتريات</h3>
+    <div class="form-grid">
+      <div class="form-group"><label>التاريخ</label><input type="date" id="pu-date"></div>
+      <div class="form-group"><label>المورد</label><input type="text" id="pu-supplier" placeholder="اسم المورد"></div>
+      <div class="form-group"><label>المنتج</label><select id="pu-product"></select></div>
+      <div class="form-group"><label>الفرع</label><select id="pu-branch"></select></div>
+      <div class="form-group"><label>الكمية</label><input type="number" id="pu-qty" value="1" min="1" oninput="calcPurchaseTotal()"></div>
+      <div class="form-group"><label>سعر الوحدة</label><input type="number" id="pu-cost" step="0.01" oninput="calcPurchaseTotal()"></div>
+      <div class="form-group"><label>الحالة</label><select id="pu-status"><option>مدفوع</option><option>آجل</option></select></div>
+    </div>
+    <div class="alert alert-info" style="margin-top:14px">💰 الإجمالي: <strong id="pu-total">0.00</strong></div>
+    <div style="display:flex;gap:10px"><button class="btn btn-gold" onclick="savePurchase()">💾 حفظ</button><button class="btn btn-ghost" onclick="closeModal('modal-purchase')">إلغاء</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-expense">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-expense')">✕</button>
+    <h3>📤 مصروف جديد</h3>
+    <div class="form-grid">
+      <div class="form-group"><label>التاريخ</label><input type="date" id="ex-date"></div>
+      <div class="form-group"><label>البيان</label><input type="text" id="ex-desc" placeholder="إيجار يناير"></div>
+      <div class="form-group"><label>الفئة</label><select id="ex-cat"><option>إيجار</option><option>كهرباء وماء</option><option>صيانة</option><option>تسويق وإعلان</option><option>نقل وشحن</option><option>مستلزمات مكتبية</option><option>رسوم حكومية</option><option>رواتب</option><option>أخرى</option></select></div>
+      <div class="form-group"><label>الفرع</label><select id="ex-branch"><option value="">عام</option></select></div>
+      <div class="form-group"><label>المبلغ</label><input type="number" id="ex-amount" placeholder="0" step="0.01"></div>
+      <div class="form-group"><label>طريقة الدفع</label><select id="ex-pay"><option>نقدي</option><option>بنك</option><option>بطاقة</option></select></div>
+    </div>
+    <div style="margin-top:18px;display:flex;gap:10px"><button class="btn btn-gold" onclick="saveExpense()">💾 حفظ</button><button class="btn btn-ghost" onclick="closeModal('modal-expense')">إلغاء</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-employee">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-employee')">✕</button>
+    <h3>👤 موظف جديد</h3>
+    <div class="form-grid">
+      <div class="form-group"><label>الاسم</label><input type="text" id="em-name" placeholder="الاسم الكامل"></div>
+      <div class="form-group"><label>الوظيفة</label><input type="text" id="em-role" placeholder="بائع / كاشير / مدير"></div>
+      <div class="form-group"><label>الفرع</label><select id="em-branch"></select></div>
+      <div class="form-group"><label>الراتب الأساسي</label><input type="number" id="em-salary" placeholder="0" step="100" oninput="calcEmpNet()"></div>
+      <div class="form-group"><label>بدل السكن</label><input type="number" id="em-housing" placeholder="0" step="100" oninput="calcEmpNet()"></div>
+      <div class="form-group"><label>بدل النقل</label><input type="number" id="em-transport" placeholder="0" step="100" oninput="calcEmpNet()"></div>
+      <div class="form-group"><label style="color:var(--red)">الخصومات (غياب/جزاءات/تأمين..)</label><input type="number" id="em-deductions" placeholder="0" step="50" oninput="calcEmpNet()"></div>
+      <div class="form-group"><label>تاريخ التعيين</label><input type="date" id="em-hire"></div>
+    </div>
+    <div class="alert alert-info" style="margin-top:14px">💰 صافي الراتب الشهري: <strong id="em-net">0.00</strong></div>
+    <div style="display:flex;gap:10px"><button class="btn btn-gold" onclick="saveEmployee()">💾 حفظ</button><button class="btn btn-ghost" onclick="closeModal('modal-employee')">إلغاء</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-journal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-journal')">✕</button>
+    <h3>🏦 قيد يومية</h3>
+    <div class="form-grid">
+      <div class="form-group"><label>التاريخ</label><input type="date" id="jn-date"></div>
+      <div class="form-group"><label>البيان</label><input type="text" id="jn-desc" placeholder="وصف القيد"></div>
+      <div class="form-group"><label>النوع</label><select id="jn-type"><option value="debit">مدين (دخول نقد)</option><option value="credit">دائن (خروج نقد)</option></select></div>
+      <div class="form-group"><label>المبلغ</label><input type="number" id="jn-amount" placeholder="0" step="0.01"></div>
+      <div class="form-group"><label>الحساب</label><select id="jn-account"><option>الخزينة</option><option>البنك</option></select></div>
+    </div>
+    <div style="margin-top:18px;display:flex;gap:10px"><button class="btn btn-gold" onclick="saveJournal()">💾 حفظ</button><button class="btn btn-ghost" onclick="closeModal('modal-journal')">إلغاء</button></div>
+  </div>
+</div>
+<script>
+// ==================== SUPABASE ====================
+const SUPABASE_URL = 'https://pxwhxgpcxoyeccdfmwzx.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_e3O9u4qCYJu9mxTkWqLNdg_2BYaITXv';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// تحويل أي قيمة فاضية لـ null (يحل مشكلة UUID نهائياً)
+const toUUID = v => (v && String(v).trim() !== '') ? v : null;
+
+// ==================== USERS ====================
+const USERS = {
+  'admin':      { pass:'5555',   role:'admin',      roleAr:'مدير عام',  roleBadge:'role-admin' },
+  'manager':    { pass:'1000',   role:'manager',    roleAr:'مدير فرع',  roleBadge:'role-manager' },
+  'accountant': { pass:'100100', role:'accountant', roleAr:'محاسب',     roleBadge:'role-accountant' }
+};
+const PERMS = {
+  admin:      { branches:true,  inventory:true,  sales:true,  purchases:true,  expenses:true,  payroll:true,  treasury:true,  settings:true,  cashflow:true },
+  manager:    { branches:false, inventory:true,  sales:true,  purchases:true,  expenses:false, payroll:true,  treasury:false, settings:false, cashflow:false },
+  accountant: { branches:false, inventory:false, sales:false, purchases:false, expenses:true,  payroll:false, treasury:true,  settings:false, cashflow:true }
+};
+let currentUser=null, currentRole=null;
+
+// ==================== LOCAL PERSISTENCE (يفضل شغال على الجهاز لو قفل النظام) ====================
+const SESSION_KEY = 'playzone_erp_session';
+function persistSession(){
+  try{ localStorage.setItem(SESSION_KEY, JSON.stringify({user:currentUser})); }catch(e){}
+}
+function getPersistedSession(){
+  try{ const s=localStorage.getItem(SESSION_KEY); return s?JSON.parse(s):null; }catch(e){ return null; }
+}
+function clearPersistedSession(){
+  try{ localStorage.removeItem(SESSION_KEY); }catch(e){}
+}
+
+// ==================== CACHE ====================
+let DB = { settings:{company:'PlayZone للألعاب',year:2025,currency:'ر.س',capital:500000}, branches:[], products:[], sales:[], purchases:[], expenses:[], employees:[], journal:[], payrollRuns:[] };
+
+// ==================== UTILS ====================
+const C   = () => DB.settings.currency;
+const fmt = n => (parseFloat(n)||0).toLocaleString('ar-EG',{minimumFractionDigits:2,maximumFractionDigits:2});
+const today = () => new Date().toISOString().split('T')[0];
+const branchName = id => { const b=DB.branches.find(x=>x.id===id); return b?b.name:'—'; };
+
+function showLoading(msg='جاري التحميل...'){
+  document.getElementById('loading-overlay').style.display='flex';
+  document.getElementById('loading-text').textContent=msg;
+}
+function hideLoading(){ document.getElementById('loading-overlay').style.display='none'; }
+
+function toast(msg,type='success'){
+  const t=document.createElement('div');
+  const colors={success:'#1e8449',error:'#c0392b',info:'#c9982a'};
+  t.className='toast';
+  t.style.background=colors[type]||colors.success;
+  t.style.color='#fff';
+  t.textContent=(type==='success'?'✅ ':type==='error'?'❌ ':'ℹ️ ')+msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(),3200);
+}
+
+function setPrintDates(){
+  const d = new Date().toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'});
+  for(let i=1;i<=12;i++){
+    const el1=document.getElementById('ph-date-'+i); if(el1) el1.textContent=d;
+    const el2=document.getElementById('pf-date-'+i); if(el2) el2.textContent=d;
+    const el3=document.getElementById('ph-company-'+i); if(el3) el3.textContent=DB.settings.company;
+  }
+}
+
+// ==================== LOGIN ====================
+async function doLogin(){
+  const user=document.getElementById('login-user').value.trim().toLowerCase();
+  const pass=document.getElementById('login-pass').value.trim();
+  const errEl=document.getElementById('login-error');
+  const loadEl=document.getElementById('login-loading');
+  const btn=document.getElementById('login-btn');
+  errEl.style.display='none';
+  if(!USERS[user]||USERS[user].pass!==pass){ errEl.style.display='block'; return; }
+  btn.disabled=true; loadEl.style.display='block';
+  currentUser=user; currentRole=USERS[user].role;
+  persistSession();
+  await loadAllData();
+  enterApp();
+  btn.disabled=false; loadEl.style.display='none';
+}
+
+function enterApp(){
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('sidebar').style.display='flex';
+  document.getElementById('main').style.display='flex';
+  applyRoleUI();
+  setPrintDates();
+  renderDashboard();
+}
+
+document.addEventListener('DOMContentLoaded', async ()=>{
+  document.getElementById('login-pass').addEventListener('keydown',e=>{ if(e.key==='Enter') doLogin(); });
+  document.getElementById('login-user').addEventListener('keydown',e=>{ if(e.key==='Enter') doLogin(); });
+  document.querySelectorAll('.modal-overlay').forEach(o=>o.addEventListener('click',e=>{ if(e.target===o) o.classList.remove('open'); }));
+
+  // *** استرجاع الجلسة لو النظام كان متسجل دخول قبل قفل المتصفح ***
+  const persisted=getPersistedSession();
+  if(persisted && persisted.user && USERS[persisted.user]){
+    currentUser=persisted.user; currentRole=USERS[persisted.user].role;
+    showLoading('جاري استرجاع الجلسة...');
+    await loadAllData();
+    hideLoading();
+    enterApp();
+  }
+});
+
+function doLogout(){
+  if(!confirm('تسجيل الخروج؟')) return;
+  currentUser=null; currentRole=null;
+  clearPersistedSession();
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('sidebar').style.display='none';
+  document.getElementById('main').style.display='none';
+  document.getElementById('login-user').value='';
+  document.getElementById('login-pass').value='';
+}
+
+function applyRoleUI(){
+  const u=USERS[currentUser]; const p=PERMS[currentRole];
+  const rb=document.getElementById('role-badge-top');
+  rb.textContent=u.roleAr; rb.className='role-badge '+u.roleBadge;
+  document.getElementById('sb-user-role').textContent=u.roleAr;
+  document.getElementById('sb-company-name').textContent=DB.settings.company;
+  document.getElementById('sb-year-label').textContent=DB.settings.year;
+  document.getElementById('fiscal-badge').textContent='📅 '+DB.settings.year;
+  ['branches','purchases','expenses','payroll','treasury','settings','cashflow'].forEach(k=>{
+    const el=document.getElementById('nav-'+k);
+    if(el) el.classList.toggle('hidden-nav',!p[k]);
+  });
+  if(currentRole!=='admin') document.getElementById('users-mgmt-card').style.display='none';
+}
+
+// ==================== LOAD DATA ====================
+async function loadAllData(){
+  showLoading('جاري تحميل البيانات من السحابة...');
+  try{
+    const [br,pr,sa,pu,ex,em,jn,st,pr2]=await Promise.all([
+      sb.from('branches').select('*').order('created_at'),
+      sb.from('products').select('*').order('created_at'),
+      sb.from('sales').select('*').order('date',{ascending:false}),
+      sb.from('purchases').select('*').order('date',{ascending:false}),
+      sb.from('expenses').select('*').order('date',{ascending:false}),
+      sb.from('employees').select('*').order('created_at'),
+      sb.from('journal').select('*').order('date'),
+      sb.from('settings').select('*').limit(1),
+      sb.from('payroll_runs').select('*').order('run_date',{ascending:false})
+    ]);
+    DB.branches    = br.data||[];
+    DB.products    = pr.data||[];
+    DB.sales       = sa.data||[];
+    DB.purchases   = pu.data||[];
+    DB.expenses    = ex.data||[];
+    DB.employees   = em.data||[];
+    DB.journal     = jn.data||[];
+    DB.payrollRuns = pr2.data||[];
+    if(st.data&&st.data.length>0) DB.settings=st.data[0];
+  }catch(e){ console.error(e); toast('خطأ في تحميل البيانات: تأكد من اتصال الإنترنت','error'); }
+  hideLoading();
+}
+
+// ==================== NAV ====================
+const pageMap={'dashboard':'📊 لوحة التحكم','branches':'🏢 الفروع','inventory':'📦 المخزون','sales':'🛒 المبيعات','purchases':'🚚 المشتريات','expenses':'📤 المصروفات','payroll':'👥 الرواتب والموظفون','treasury':'🏦 الخزينة والبنك','pl':'📈 قائمة الدخل','balance':'⚖️ الميزانية العمومية','branches-report':'🗺️ تقرير الفروع','cashflow':'💹 التدفقات النقدية','settings':'⚙️ الإعدادات'};
+const actionMap={'branches':()=>openModal('modal-branch'),'inventory':()=>openModal('modal-product'),'sales':()=>openModal('modal-sale'),'purchases':()=>openModal('modal-purchase'),'expenses':()=>openModal('modal-expense'),'payroll':()=>openModal('modal-employee'),'treasury':()=>openModal('modal-journal')};
+let currentPage='dashboard';
+
+function showPage(p){
+  const perm=PERMS[currentRole];
+  const restricted={branches:!perm.branches,purchases:!perm.purchases,expenses:!perm.expenses,payroll:!perm.payroll,treasury:!perm.treasury,settings:!perm.settings,cashflow:!perm.cashflow};
+  if(restricted[p]){ toast('ليس لديك صلاحية لهذه الصفحة','error'); return; }
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(x=>{ if(x.getAttribute('onclick')&&x.getAttribute('onclick').includes("'"+p+"'")) x.classList.add('active'); });
+  currentPage=p;
+  document.getElementById('page-title').textContent=pageMap[p]||p;
+  const topBtn=document.getElementById('topbar-action');
+  if(actionMap[p]){ topBtn.style.display=''; topBtn.onclick=actionMap[p]; }
+  else topBtn.style.display='none';
+  renderPage(p);
+}
+function renderPage(p){
+  const fn={dashboard:renderDashboard,branches:renderBranches,inventory:renderInventory,sales:renderSales,purchases:renderPurchases,expenses:renderExpenses,payroll:renderPayroll,treasury:renderTreasury,pl:renderPL,balance:renderBalance,'branches-report':renderBranchesReport,cashflow:renderCashflow,settings:renderSettings};
+  if(fn[p]) fn[p]();
+}
+
+// ==================== MODALS ====================
+function openModal(id){
+  populateSelects();
+  ['sl-date','ex-date','pu-date','jn-date','br-date','em-hire'].forEach(fid=>{ const el=document.getElementById(fid); if(el) el.value=today(); });
+  if(id==='modal-sale') fillSaleProducts();
+  if(id==='modal-employee') calcEmpNet();
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+
+function populateSelects(){
+  ['pr-branch','sl-branch','pu-branch','em-branch'].forEach(sid=>{
+    const el=document.getElementById(sid); if(!el) return;
+    el.innerHTML=DB.branches.map(b=>`<option value="${b.id}">${b.name}</option>`).join('')||'<option value="">لا توجد فروع — أضف فرع أولاً</option>';
+  });
+  ['ex-branch','pl-branch','inv-branch-filter','sales-branch-filter','exp-branch-filter'].forEach(sid=>{
+    const el=document.getElementById(sid); if(!el) return;
+    const label=sid==='ex-branch'?'عام':'كل الفروع';
+    el.innerHTML=`<option value="">${label}</option>`+DB.branches.map(b=>`<option value="${b.id}">${b.name}</option>`).join('');
+  });
+  ['sl-product','pu-product'].forEach(sid=>{
+    const el=document.getElementById(sid); if(!el) return;
+    el.innerHTML=DB.products.map(p=>`<option value="${p.id}">${p.name} (${p.code})</option>`).join('')||'<option value="">لا توجد منتجات</option>';
+  });
+}
+
+// ==================== CALC HELPERS ====================
+function totalSales(bId){ return DB.sales.filter(s=>!bId||s.branch_id===bId).reduce((a,s)=>a+s.qty*s.price,0); }
+function totalExpenses(bId){ return DB.expenses.filter(e=>!bId||e.branch_id===bId).reduce((a,e)=>a+e.amount,0); }
+function totalPayrollGross(){ return DB.employees.reduce((a,e)=>a+(e.salary+e.housing+e.transport),0); }
+function totalPayrollDeductions(){ return DB.employees.reduce((a,e)=>a+(e.deductions||0),0); }
+function totalPayrollNet(){ return totalPayrollGross()-totalPayrollDeductions(); }
+function cogsSold(){ return DB.sales.reduce((a,s)=>{ const p=DB.products.find(x=>x.id===s.product_id); return a+(p?p.cost*s.qty:0); },0); }
+function grossProfit(){ return totalSales()-cogsSold(); }
+function netProfit(){ return grossProfit()-totalExpenses()-totalPayrollNet()*12; }
+function calcEmpNet(){
+  const sal=parseFloat(document.getElementById('em-salary').value)||0;
+  const hou=parseFloat(document.getElementById('em-housing').value)||0;
+  const tra=parseFloat(document.getElementById('em-transport').value)||0;
+  const ded=parseFloat(document.getElementById('em-deductions').value)||0;
+  document.getElementById('em-net').textContent=fmt(sal+hou+tra-ded)+' '+C();
+}
+
+// ==================== DASHBOARD ====================
+function renderDashboard(){
+  const s=totalSales(),e=totalExpenses()+totalPayrollNet()*12,np=netProfit();
+  document.getElementById('kpi-grid').innerHTML=`
+    <div class="kpi-card kc-gold"><div class="kc-label">💰 إجمالي المبيعات</div><div class="kc-value">${fmt(s)}</div><div class="kc-sub">${C()}</div></div>
+    <div class="kpi-card kc-red"><div class="kc-label">📤 إجمالي المصروفات</div><div class="kc-value">${fmt(e)}</div><div class="kc-sub">${C()}</div></div>
+    <div class="kpi-card kc-green"><div class="kc-label">📈 صافي الربح</div><div class="kc-value ${np>=0?'pos':'neg'}">${fmt(np)}</div><div class="kc-sub">${C()}</div></div>
+    <div class="kpi-card kc-teal"><div class="kc-label">🏢 عدد الفروع</div><div class="kc-value">${DB.branches.length}</div><div class="kc-sub">نشط: ${DB.branches.filter(b=>b.status==='نشط').length}</div></div>
+    <div class="kpi-card kc-navy"><div class="kc-label">👥 الموظفون</div><div class="kc-value">${DB.employees.length}</div><div class="kc-sub">صافي شهري: ${fmt(totalPayrollNet())} ${C()}</div></div>`;
+  const ms=Array(12).fill(0);
+  DB.sales.forEach(s=>{ if(new Date(s.date).getFullYear()===DB.settings.year) ms[new Date(s.date).getMonth()]+=s.qty*s.price; });
+  const maxS=Math.max(...ms,1);
+  const months=['ين','فب','مر','أب','مي','يو','يل','أغ','سب','أك','نو','دي'];
+  document.getElementById('monthly-chart').innerHTML=months.map((m,i)=>`<div class="mini-bar-wrap"><div class="mini-bar" style="height:${Math.round(ms[i]/maxS*72)}px" title="${fmt(ms[i])}"></div><div class="mini-bar-label">${m}</div></div>`).join('');
+  let bhtml='';
+  DB.branches.forEach(b=>{ const bs=totalSales(b.id),bp=bs-totalExpenses(b.id); bhtml+=`<div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px dashed var(--gray2)"><span style="font-weight:700;font-size:.86rem">${b.name}</span><div style="text-align:left"><div style="font-size:.75rem;color:var(--gray4)">${fmt(bs)} ${C()}</div><div style="font-size:.78rem;font-weight:700;color:${bp>=0?'var(--green)':'var(--red)'}">${bp>=0?'▲':'▼'} ${fmt(Math.abs(bp))}</div></div></div>`; });
+  document.getElementById('branch-perf-list').innerHTML=bhtml||'<p style="color:var(--gray4);text-align:center;padding:24px;font-size:.85rem">لا توجد فروع مضافة بعد</p>';
+  const ops=[
+    ...DB.sales.map(s=>({date:s.date,type:'مبيعات',desc:DB.products.find(p=>p.id===s.product_id)?.name||'—',branch:branchName(s.branch_id),amount:s.qty*s.price,dir:1})),
+    ...DB.expenses.map(e=>({date:e.date,type:'مصروف',desc:e.description||'—',branch:branchName(e.branch_id),amount:e.amount,dir:-1})),
+    ...DB.purchases.map(p=>({date:p.date,type:'مشتريات',desc:p.supplier,branch:branchName(p.branch_id),amount:p.qty*p.cost,dir:-1})),
+  ].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10);
+  document.getElementById('recent-ops-body').innerHTML=ops.map(o=>`<tr><td>${o.date}</td><td><span class="badge ${o.dir>0?'badge-green':'badge-red'}">${o.type}</span></td><td>${o.desc}</td><td>${o.branch}</td><td class="num ${o.dir>0?'pos':'neg'}">${o.dir>0?'+':'−'}${fmt(o.amount)}</td></tr>`).join('')||'<tr><td colspan="5" style="text-align:center;color:var(--gray4);padding:24px">لا توجد عمليات بعد</td></tr>';
+}
+
+// ==================== BRANCHES ====================
+function renderBranches(){
+  document.getElementById('branches-body').innerHTML=DB.branches.map((b,i)=>`
+    <tr><td>${i+1}</td><td><strong>${b.name}</strong></td><td>${b.location||'—'}</td><td>${b.manager||'—'}</td>
+    <td><span class="badge ${b.status==='نشط'?'badge-green':'badge-gold'}">${b.status}</span></td>
+    <td class="num pos">${fmt(totalSales(b.id))} ${C()}</td>
+    <td class="no-print"><button class="btn btn-red btn-sm" onclick="deleteBranch('${b.id}')">حذف</button></td></tr>`).join('')
+    ||'<tr><td colspan="7" style="text-align:center;color:var(--gray4);padding:24px">لا توجد فروع — أضف فرع جديد</td></tr>';
+}
+async function saveBranch(){
+  const name=document.getElementById('br-name').value.trim();
+  if(!name){ toast('أدخل اسم الفرع','error'); return; }
+  showLoading('جاري الحفظ...');
+  const {error}=await sb.from('branches').insert({
+    name, location:document.getElementById('br-loc').value||null, manager:document.getElementById('br-mgr').value||null,
+    open_date:document.getElementById('br-date').value||null, capital:parseFloat(document.getElementById('br-capital').value)||0,
+    status:document.getElementById('br-status').value
+  });
+  hideLoading();
+  if(error){ toast('خطأ: '+error.message,'error'); return; }
+  toast('تم إضافة الفرع بنجاح');
+  closeModal('modal-branch');
+  ['br-name','br-loc','br-mgr','br-capital'].forEach(id=>document.getElementById(id).value='');
+  await loadAllData(); renderBranches();
+}
+async function deleteBranch(id){
+  if(!confirm('حذف الفرع؟ سيتم فصل المنتجات والموظفين المرتبطين به.')) return;
+  showLoading('جاري الحذف...');
+  await sb.from('branches').delete().eq('id',id);
+  hideLoading(); toast('تم الحذف');
+  await loadAllData(); renderBranches();
+}
+
+// ==================== INVENTORY ====================
+function renderInventory(){
+  const filter=document.getElementById('inv-branch-filter')?.value||'';
+  const products=filter?DB.products.filter(p=>p.branch_id===filter):DB.products;
+  document.getElementById('inv-body').innerHTML=products.map(p=>{
+    const low=p.qty<=p.min_qty;
+    return `<tr><td><code>${p.code}</code></td><td><strong>${p.name}</strong></td><td>${p.category}</td>
+    <td>${branchName(p.branch_id)}</td><td class="num">${fmt(p.cost)}</td><td class="num">${fmt(p.price)}</td>
+    <td><span class="${low?'badge badge-red':''}">${p.qty}</span>${low?' ⚠️':''}</td>
+    <td class="num">${fmt(p.qty*p.cost)} ${C()}</td>
+    <td class="no-print"><button class="btn btn-red btn-sm" onclick="deleteProduct('${p.id}')">حذف</button></td></tr>`;
+  }).join('')||'<tr><td colspan="9" style="text-align:center;color:var(--gray4);padding:24px">لا توجد منتجات</td></tr>';
+}
+async function saveProduct(){
+  const name=document.getElementById('pr-name').value.trim();
+  const branch_id=toUUID(document.getElementById('pr-branch').value);
+  if(!name){ toast('أدخل اسم المنتج','error'); return; }
+  if(!branch_id){ toast('اختر الفرع أولاً (أو أضف فرعاً من صفحة الفروع)','error'); return; }
+  showLoading('جاري الحفظ...');
+  const {error}=await sb.from('products').insert({
+    code:document.getElementById('pr-code').value||'P-'+Date.now(), name, category:document.getElementById('pr-cat').value,
+    branch_id, cost:parseFloat(document.getElementById('pr-cost').value)||0, price:parseFloat(document.getElementById('pr-price').value)||0,
+    qty:parseInt(document.getElementById('pr-qty').value)||0, min_qty:parseInt(document.getElementById('pr-min').value)||5
+  });
+  hideLoading();
+  if(error){ toast('خطأ: '+error.message,'error'); return; }
+  toast('تم إضافة المنتج بنجاح');
+  closeModal('modal-product');
+  await loadAllData(); renderInventory();
+}
+async function deleteProduct(id){
+  if(!confirm('حذف المنتج؟')) return;
+  showLoading('جاري الحذف...');
+  await sb.from('products').delete().eq('id',id);
+  hideLoading(); toast('تم الحذف');
+  await loadAllData(); renderInventory();
+}
+
+// ==================== SALES ====================
+function fillSaleProducts(){
+  const branchId=document.getElementById('sl-branch').value;
+  const prods=branchId?DB.products.filter(p=>p.branch_id===branchId):DB.products;
+  document.getElementById('sl-product').innerHTML=prods.map(p=>`<option value="${p.id}">${p.name}</option>`).join('')||'<option value="">لا توجد منتجات</option>';
+  fillSalePrice();
+}
+function fillSalePrice(){
+  const pr=DB.products.find(p=>p.id===document.getElementById('sl-product').value);
+  if(pr){ document.getElementById('sl-price').value=pr.price; calcSaleTotal(); }
+}
+function calcSaleTotal(){
+  const t=(parseFloat(document.getElementById('sl-qty').value)||0)*(parseFloat(document.getElementById('sl-price').value)||0);
+  document.getElementById('sl-total').textContent=fmt(t)+' '+C();
+}
+function renderSales(){
+  const mf=document.getElementById('sales-month-filter')?.value||'';
+  const bf=document.getElementById('sales-branch-filter')?.value||'';
+  const sales=DB.sales.filter(s=>(!bf||s.branch_id===bf)&&(!mf||s.date.startsWith(mf)));
+  const tot=sales.reduce((a,s)=>a+s.qty*s.price,0);
+  document.getElementById('sales-kpi').innerHTML=`<div class="kpi-card kc-gold"><div class="kc-label">💰 إجمالي المبيعات</div><div class="kc-value">${fmt(tot)}</div><div class="kc-sub">${C()} — ${sales.length} عملية</div></div>`;
+  document.getElementById('sales-body').innerHTML=sales.map(s=>{
+    const pr=DB.products.find(p=>p.id===s.product_id);
+    return `<tr><td>${s.date}</td><td>${pr?pr.name:'—'}</td><td>${branchName(s.branch_id)}</td>
+    <td>${s.qty}</td><td class="num">${fmt(s.price)}</td>
+    <td class="num pos"><strong>${fmt(s.qty*s.price)} ${C()}</strong></td>
+    <td>${s.pay_method||'—'}</td>
+    <td class="no-print"><button class="btn btn-red btn-sm" onclick="deleteSale('${s.id}')">حذف</button></td></tr>`;
+  }).join('')||'<tr><td colspan="8" style="text-align:center;color:var(--gray4);padding:24px">لا توجد مبيعات</td></tr>';
+}
+async function saveSale(){
+  const qty=parseInt(document.getElementById('sl-qty').value)||0;
+  const price=parseFloat(document.getElementById('sl-price').value)||0;
+  const product_id=toUUID(document.getElementById('sl-product').value);
+  const branch_id=toUUID(document.getElementById('sl-branch').value);
+  if(!qty||!price){ toast('أدخل الكمية والسعر','error'); return; }
+  if(!branch_id){ toast('اختر الفرع','error'); return; }
+  if(!product_id){ toast('اختر المنتج','error'); return; }
+  const pr=DB.products.find(p=>p.id===product_id);
+  if(pr&&pr.qty<qty){ toast('الكمية غير كافية في المخزون (متاح: '+pr.qty+')','error'); return; }
+  showLoading('جاري التسجيل...');
+  const {error}=await sb.from('sales').insert({ date:document.getElementById('sl-date').value, product_id, branch_id, qty, price, pay_method:document.getElementById('sl-pay').value });
+  if(!error&&pr){
+    await sb.from('products').update({qty:pr.qty-qty}).eq('id',product_id);
+    await sb.from('journal').insert({date:document.getElementById('sl-date').value,description:'مبيعات - '+pr.name,type:'debit',amount:qty*price,account:'الخزينة'});
+  }
+  hideLoading();
+  if(error){ toast('خطأ: '+error.message,'error'); return; }
+  toast('تم تسجيل المبيعة بنجاح');
+  closeModal('modal-sale');
+  await loadAllData(); renderSales();
+}
+async function deleteSale(id){
+  if(!confirm('حذف المبيعة؟')) return;
+  showLoading('جاري الحذف...');
+  await sb.from('sales').delete().eq('id',id);
+  hideLoading(); toast('تم الحذف');
+  await loadAllData(); renderSales();
+}
+
+// ==================== PURCHASES ====================
+function calcPurchaseTotal(){
+  const t=(parseInt(document.getElementById('pu-qty').value)||0)*(parseFloat(document.getElementById('pu-cost').value)||0);
+  document.getElementById('pu-total').textContent=fmt(t)+' '+C();
+}
+function renderPurchases(){
+  document.getElementById('purchases-body').innerHTML=DB.purchases.sort((a,b)=>b.date.localeCompare(a.date)).map(p=>{
+    const pr=DB.products.find(x=>x.id===p.product_id);
+    return `<tr><td>${p.date}</td><td>${p.supplier}</td><td>${pr?pr.name:'—'}</td>
+    <td>${branchName(p.branch_id)}</td><td>${p.qty}</td>
+    <td class="num">${fmt(p.qty*p.cost)} ${C()}</td>
+    <td><span class="badge ${p.status==='مدفوع'?'badge-green':'badge-gold'}">${p.status}</span></td>
+    <td class="no-print"><button class="btn btn-red btn-sm" onclick="deletePurchase('${p.id}')">حذف</button></td></tr>`;
+  }).join('')||'<tr><td colspan="8" style="text-align:center;color:var(--gray4);padding:24px">لا توجد مشتريات</td></tr>';
+}
+async function savePurchase(){
+  const qty=parseInt(document.getElementById('pu-qty').value)||0;
+  const cost=parseFloat(document.getElementById('pu-cost').value)||0;
+  const product_id=toUUID(document.getElementById('pu-product').value);
+  const branch_id=toUUID(document.getElementById('pu-branch').value);
+  if(!qty||!cost){ toast('أدخل الكمية والتكلفة','error'); return; }
+  if(!branch_id){ toast('اختر الفرع','error'); return; }
+  if(!product_id){ toast('اختر المنتج','error'); return; }
+  showLoading('جاري الحفظ...');
+  const {error}=await sb.from('purchases').insert({ date:document.getElementById('pu-date').value, supplier:document.getElementById('pu-supplier').value, product_id, branch_id, qty, cost, status:document.getElementById('pu-status').value });
+  const pr=DB.products.find(p=>p.id===product_id);
+  if(!error&&pr){
+    await sb.from('products').update({qty:pr.qty+qty,cost}).eq('id',product_id);
+    await sb.from('journal').insert({date:document.getElementById('pu-date').value,description:'مشتريات من '+document.getElementById('pu-supplier').value,type:'credit',amount:qty*cost,account:'الخزينة'});
+  }
+  hideLoading();
+  if(error){ toast('خطأ: '+error.message,'error'); return; }
+  toast('تم حفظ المشتريات بنجاح');
+  closeModal('modal-purchase');
+  await loadAllData(); renderPurchases();
+}
+async function deletePurchase(id){
+  if(!confirm('حذف المشتريات؟')) return;
+  showLoading('جاري الحذف...');
+  await sb.from('purchases').delete().eq('id',id);
+  hideLoading(); toast('تم الحذف');
+  await loadAllData(); renderPurchases();
+}
+
+// ==================== EXPENSES ====================
+function renderExpenses(){
+  const bf=document.getElementById('exp-branch-filter')?.value||'';
+  const exps=bf?DB.expenses.filter(e=>e.branch_id===bf):DB.expenses;
+  const tot=exps.reduce((a,e)=>a+e.amount,0);
+  document.getElementById('exp-kpi').innerHTML=`<div class="kpi-card kc-red"><div class="kc-label">📤 إجمالي المصروفات</div><div class="kc-value">${fmt(tot)}</div><div class="kc-sub">${C()}</div></div>`;
+  document.getElementById('expenses-body').innerHTML=exps.sort((a,b)=>b.date.localeCompare(a.date)).map(e=>`
+    <tr><td>${e.date}</td><td>${e.description||'—'}</td>
+    <td><span class="badge badge-gold">${e.category}</span></td>
+    <td>${e.branch_id?branchName(e.branch_id):'عام'}</td>
+    <td class="num neg">${fmt(e.amount)} ${C()}</td>
+    <td class="no-print"><button class="btn btn-red btn-sm" onclick="deleteExpense('${e.id}')">حذف</button></td></tr>`).join('')
+    ||'<tr><td colspan="6" style="text-align:center;color:var(--gray4);padding:24px">لا توجد مصروفات</td></tr>';
+}
+async function saveExpense(){
+  const amount=parseFloat(document.getElementById('ex-amount').value)||0;
+  const description=document.getElementById('ex-desc').value.trim();
+  if(!amount||!description){ toast('أدخل البيان والمبلغ','error'); return; }
+  const branch_id=toUUID(document.getElementById('ex-branch').value);
+  showLoading('جاري الحفظ...');
+  const {error}=await sb.from('expenses').insert({ date:document.getElementById('ex-date').value, description, category:document.getElementById('ex-cat').value, branch_id, amount, pay_method:document.getElementById('ex-pay').value });
+  if(!error){
+    await sb.from('journal').insert({date:document.getElementById('ex-date').value,description:'مصروف - '+description,type:'credit',amount,account:document.getElementById('ex-pay').value==='بنك'?'البنك':'الخزينة'});
+  }
+  hideLoading();
+  if(error){ toast('خطأ: '+error.message,'error'); return; }
+  toast('تم حفظ المصروف بنجاح');
+  closeModal('modal-expense');
+  await loadAllData(); renderExpenses();
+}
+async function deleteExpense(id){
+  if(!confirm('حذف المصروف؟')) return;
+  showLoading('جاري الحذف...');
+  await sb.from('expenses').delete().eq('id',id);
+  hideLoading(); toast('تم الحذف');
+  await loadAllData(); renderExpenses();
+}
+
+// ==================== PAYROLL (مع الخصومات) ====================
+function renderPayroll(){
+  populateSelects();
+  document.getElementById('employees-body').innerHTML=DB.employees.map(e=>{
+    const gross=e.salary+e.housing+e.transport;
+    const ded=e.deductions||0;
+    const net=gross-ded;
+    return `<tr><td><strong>${e.name}</strong></td><td>${e.role||'—'}</td><td>${branchName(e.branch_id)}</td>
+    <td class="num">${fmt(e.salary)}</td><td class="num">${fmt(e.housing+e.transport)}</td>
+    <td class="num neg">${ded>0?'−'+fmt(ded):'—'}</td>
+    <td class="num pos"><strong>${fmt(net)} ${C()}</strong></td>
+    <td class="no-print"><button class="btn btn-red btn-sm" onclick="deleteEmployee('${e.id}')">حذف</button></td></tr>`;
+  }).join('')||'<tr><td colspan="8" style="text-align:center;color:var(--gray4);padding:24px">لا يوجد موظفون</td></tr>';
+  const gross=totalPayrollGross(), ded=totalPayrollDeductions(), net=totalPayrollNet();
+  document.getElementById('payroll-summary').innerHTML=`
+    <div class="kpi-grid" style="margin-bottom:0">
+      <div class="kpi-card kc-navy"><div class="kc-label">الإجمالي قبل الخصم</div><div class="kc-value">${fmt(gross)}</div><div class="kc-sub">${C()}</div></div>
+      <div class="kpi-card kc-red"><div class="kc-label">إجمالي الخصومات</div><div class="kc-value">${fmt(ded)}</div><div class="kc-sub">${C()}</div></div>
+      <div class="kpi-card kc-green"><div class="kc-label">الصافي المستحق</div><div class="kc-value">${fmt(net)}</div><div class="kc-sub">${C()} — ${DB.employees.length} موظف</div></div>
+    </div>`;
+  const pm=document.getElementById('payroll-month'); if(!pm.value) pm.value=new Date().toISOString().substring(0,7);
+  renderPayrollRuns();
+}
+function renderPayrollRuns(){
+  document.getElementById('payroll-runs-body').innerHTML=DB.payrollRuns.map(r=>`
+    <tr><td>${r.month}</td><td>${r.employee_count}</td>
+    <td class="num">${fmt(r.total_gross)} ${C()}</td>
+    <td class="num neg">${fmt(r.total_deductions)} ${C()}</td>
+    <td class="num pos"><strong>${fmt(r.total_net)} ${C()}</strong></td>
+    <td>${new Date(r.run_date).toLocaleDateString('ar-EG')}</td></tr>`).join('')
+    ||'<tr><td colspan="6" style="text-align:center;color:var(--gray4);padding:24px">لا يوجد سجل صرف رواتب بعد</td></tr>';
+}
+async function saveEmployee(){
+  const name=document.getElementById('em-name').value.trim();
+  const branch_id=toUUID(document.getElementById('em-branch').value);
+  if(!name){ toast('أدخل اسم الموظف','error'); return; }
+  if(!branch_id){ toast('اختر الفرع','error'); return; }
+  showLoading('جاري الحفظ...');
+  const {error}=await sb.from('employees').insert({
+    name, role:document.getElementById('em-role').value||null, branch_id,
+    salary:parseFloat(document.getElementById('em-salary').value)||0,
+    housing:parseFloat(document.getElementById('em-housing').value)||0,
+    transport:parseFloat(document.getElementById('em-transport').value)||0,
+    deductions:parseFloat(document.getElementById('em-deductions').value)||0,
+    hire_date:document.getElementById('em-hire').value||null
+  });
+  hideLoading();
+  if(error){ toast('خطأ: '+error.message,'error'); return; }
+  toast('تم إضافة الموظف بنجاح');
+  closeModal('modal-employee');
+  await loadAllData(); renderPayroll();
+}
+async function deleteEmployee(id){
+  if(!confirm('حذف الموظف؟')) return;
+  showLoading('جاري الحذف...');
+  await sb.from('employees').delete().eq('id',id);
+  hideLoading(); toast('تم الحذف');
+  await loadAllData(); renderPayroll();
+}
+async function processPayroll(){
+  const month=document.getElementById('payroll-month').value;
+  if(!month){ toast('اختر الشهر','error'); return; }
+  const gross=totalPayrollGross(), ded=totalPayrollDeductions(), net=totalPayrollNet();
+  if(!gross){ toast('لا يوجد موظفون','error'); return; }
+  if(!confirm('تأكيد صرف رواتب '+month+'؟\nالصافي: '+fmt(net)+' '+C())) return;
+  showLoading('جاري صرف الرواتب...');
+  await sb.from('journal').insert({date:month+'-01',description:'رواتب شهر '+month+' (صافي بعد الخصومات)',type:'credit',amount:net,account:'البنك'});
+  await sb.from('expenses').insert({date:month+'-01',description:'رواتب شهر '+month,category:'رواتب',branch_id:null,amount:net,pay_method:'بنك'});
+  await sb.from('payroll_runs').insert({month,total_gross:gross,total_deductions:ded,total_net:net,employee_count:DB.employees.length});
+  hideLoading();
+  toast('تم صرف رواتب '+month+' — الصافي: '+fmt(net)+' '+C());
+  await loadAllData(); renderPayroll();
+}
+
+// ==================== TREASURY ====================
+function renderTreasury(){
+  let balance=0;
+  const rows=DB.journal.sort((a,b)=>a.date.localeCompare(b.date)).map(j=>{
+    if(j.type==='debit') balance+=j.amount; else balance-=j.amount;
+    return `<tr><td>${j.date}</td><td>${j.description||'—'}</td>
+    <td class="num pos">${j.type==='debit'?fmt(j.amount):'—'}</td>
+    <td class="num neg">${j.type==='credit'?fmt(j.amount):'—'}</td>
+    <td class="num ${balance>=0?'pos':'neg'}"><strong>${fmt(balance)}</strong></td>
+    <td class="no-print"><button class="btn btn-red btn-sm" onclick="deleteJournal('${j.id}')">حذف</button></td></tr>`;
+  });
+  const cashIn=DB.journal.filter(j=>j.type==='debit').reduce((a,j)=>a+j.amount,0);
+  const cashOut=DB.journal.filter(j=>j.type==='credit').reduce((a,j)=>a+j.amount,0);
+  document.getElementById('treasury-kpi').innerHTML=`
+    <div class="kpi-card kc-green"><div class="kc-label">⬆️ إجمالي الوارد</div><div class="kc-value">${fmt(cashIn)}</div><div class="kc-sub">${C()}</div></div>
+    <div class="kpi-card kc-red"><div class="kc-label">⬇️ إجمالي الصادر</div><div class="kc-value">${fmt(cashOut)}</div><div class="kc-sub">${C()}</div></div>
+    <div class="kpi-card kc-teal"><div class="kc-label">💵 الرصيد الحالي</div><div class="kc-value ${balance>=0?'pos':'neg'}">${fmt(balance)}</div><div class="kc-sub">${C()}</div></div>`;
+  document.getElementById('journal-body').innerHTML=rows.join('')||'<tr><td colspan="6" style="text-align:center;color:var(--gray4);padding:24px">لا توجد قيود</td></tr>';
+}
+async function saveJournal(){
+  const amount=parseFloat(document.getElementById('jn-amount').value)||0;
+  const description=document.getElementById('jn-desc').value.trim();
+  if(!amount||!description){ toast('أدخل البيان والمبلغ','error'); return; }
+  showLoading('جاري الحفظ...');
+  const {error}=await sb.from('journal').insert({ date:document.getElementById('jn-date').value, description, type:document.getElementById('jn-type').value, amount, account:document.getElementById('jn-account').value });
+  hideLoading();
+  if(error){ toast('خطأ: '+error.message,'error'); return; }
+  toast('تم حفظ القيد بنجاح');
+  closeModal('modal-journal');
+  await loadAllData(); renderTreasury();
+}
+async function deleteJournal(id){
+  if(!confirm('حذف القيد؟ سيؤثر هذا على الرصيد المحاسبي.')) return;
+  showLoading('جاري الحذف...');
+  await sb.from('journal').delete().eq('id',id);
+  hideLoading(); toast('تم الحذف');
+  await loadAllData(); renderTreasury();
+}
+
+// ==================== P&L ====================
+function renderPL(){
+  populateSelects();
+  const bf=document.getElementById('pl-branch')?.value||'';
+  const sales=DB.sales.filter(s=>!bf||s.branch_id===bf);
+  const expenses=DB.expenses.filter(e=>!bf||e.branch_id===bf);
+  const revenue=sales.reduce((a,s)=>a+s.qty*s.price,0);
+  const cogs=sales.reduce((a,s)=>{ const p=DB.products.find(x=>x.id===s.product_id); return a+(p?p.cost*s.qty:0); },0);
+  const gross=revenue-cogs;
+  const expCats={};
+  expenses.forEach(e=>{ expCats[e.category]=(expCats[e.category]||0)+e.amount; });
+  if(!bf){ expCats['رواتب الموظفين (صافي)']=(expCats['رواتب الموظفين (صافي)']||0)+totalPayrollNet()*12; }
+  const totalExp=Object.values(expCats).reduce((a,v)=>a+v,0);
+  const net=gross-totalExp;
+  document.getElementById('pl-body').innerHTML=`
+    <div style="max-width:600px;margin:0 auto">
+      <h4 style="text-align:center;margin-bottom:4px;color:var(--navy)">${DB.settings.company}</h4>
+      <p style="text-align:center;color:var(--gray4);font-size:.8rem;margin-bottom:22px">قائمة الدخل للسنة المالية ${DB.settings.year}</p>
+      <div class="bs-section">
+        <div class="bs-section-title">📈 الإيرادات</div>
+        <div class="bs-row"><span>إيرادات المبيعات</span><span>${fmt(revenue)} ${C()}</span></div>
+        <div class="bs-row"><span>تكلفة البضاعة المباعة</span><span style="color:var(--red)">(${fmt(cogs)} ${C()})</span></div>
+        <div class="bs-total"><span>مجمل الربح</span><span>${fmt(gross)} ${C()}</span></div>
+      </div>
+      <div class="bs-section" style="margin-top:16px">
+        <div class="bs-section-title">📤 المصروفات التشغيلية</div>
+        ${Object.entries(expCats).map(([k,v])=>`<div class="bs-row"><span>${k}</span><span style="color:var(--red)">(${fmt(v)} ${C()})</span></div>`).join('')}
+        <div class="bs-total"><span>إجمالي المصروفات</span><span>(${fmt(totalExp)} ${C()})</span></div>
+      </div>
+      <div style="background:${net>=0?'var(--green)':'var(--red)'};color:white;padding:18px 22px;border-radius:12px;display:flex;justify-content:space-between;margin-top:18px;box-shadow:var(--shadow)">
+        <span style="font-size:1.1rem;font-weight:800">صافي ${net>=0?'الربح':'الخسارة'}</span>
+        <span style="font-size:1.35rem;font-weight:900">${fmt(Math.abs(net))} ${C()}</span>
+      </div>
+    </div>`;
+}
+
+// ==================== BALANCE SHEET ====================
+function renderBalance(){
+  const yr=DB.settings.year;
+  document.getElementById('balance-year').textContent='نهاية '+yr;
+  const capital=DB.settings.capital+DB.branches.reduce((a,b)=>a+(b.capital||0),0);
+  const invValue=DB.products.reduce((a,p)=>a+p.qty*p.cost,0);
+  const cashIn=DB.journal.filter(j=>j.type==='debit').reduce((a,j)=>a+j.amount,0);
+  const cashOut=DB.journal.filter(j=>j.type==='credit').reduce((a,j)=>a+j.amount,0);
+  const cash=cashIn-cashOut+capital;
+  const ar=DB.purchases.filter(p=>p.status==='آجل').reduce((a,p)=>a+p.qty*p.cost,0);
+  const netP=netProfit();
+  const currentAssets=[{name:'النقدية والخزينة',val:Math.max(cash,0)},{name:'المخزون',val:invValue},{name:'ذمم مدينة',val:ar*0.3}];
+  const fixedAssets=[{name:'الأثاث والتجهيزات',val:capital*0.15},{name:'تحسينات المباني',val:DB.branches.length*50000}];
+  const totalCA=currentAssets.reduce((a,x)=>a+x.val,0);
+  const totalFA=fixedAssets.reduce((a,x)=>a+x.val,0);
+  const totalAssets=totalCA+totalFA;
+  const currentLiab=[{name:'ذمم دائنة (موردون)',val:ar},{name:'مستحقات الرواتب (صافي)',val:totalPayrollNet()}];
+  const equity=[{name:'رأس المال',val:capital},{name:'الأرباح المحتجزة',val:netP}];
+  const totalCL=currentLiab.reduce((a,x)=>a+x.val,0);
+  const totalEq=equity.reduce((a,x)=>a+x.val,0);
+  const totalLE=totalCL+totalEq;
+  document.getElementById('balance-body').innerHTML=`
+    <div style="max-width:820px;margin:0 auto">
+      <h4 style="text-align:center;color:var(--navy);margin-bottom:4px">${DB.settings.company}</h4>
+      <p style="text-align:center;color:var(--gray4);font-size:.8rem;margin-bottom:22px">الميزانية العمومية كما في 31 ديسمبر ${yr}</p>
+      <div class="bs-grid">
+        <div>
+          <div class="bs-section"><div class="bs-section-title">الأصول المتداولة</div>${currentAssets.map(x=>`<div class="bs-row"><span>${x.name}</span><span>${fmt(x.val)} ${C()}</span></div>`).join('')}<div class="bs-total"><span>إجمالي الأصول المتداولة</span><span>${fmt(totalCA)} ${C()}</span></div></div>
+          <div class="bs-section" style="margin-top:14px"><div class="bs-section-title">الأصول الثابتة</div>${fixedAssets.map(x=>`<div class="bs-row"><span>${x.name}</span><span>${fmt(x.val)} ${C()}</span></div>`).join('')}<div class="bs-total"><span>إجمالي الأصول الثابتة</span><span>${fmt(totalFA)} ${C()}</span></div></div>
+          <div style="background:var(--navy);color:white;padding:13px 18px;border-radius:10px;display:flex;justify-content:space-between;margin-top:14px;font-weight:800"><span>إجمالي الأصول</span><span>${fmt(totalAssets)} ${C()}</span></div>
+        </div>
+        <div>
+          <div class="bs-section"><div class="bs-section-title">الالتزامات المتداولة</div>${currentLiab.map(x=>`<div class="bs-row"><span>${x.name}</span><span>${fmt(x.val)} ${C()}</span></div>`).join('')}<div class="bs-total"><span>إجمالي الالتزامات</span><span>${fmt(totalCL)} ${C()}</span></div></div>
+          <div class="bs-section" style="margin-top:14px"><div class="bs-section-title">حقوق الملكية</div>${equity.map(x=>`<div class="bs-row"><span>${x.name}</span><span class="${x.val>=0?'pos':'neg'}">${fmt(x.val)} ${C()}</span></div>`).join('')}<div class="bs-total"><span>إجمالي حقوق الملكية</span><span>${fmt(totalEq)} ${C()}</span></div></div>
+          <div style="background:var(--navy);color:white;padding:13px 18px;border-radius:10px;display:flex;justify-content:space-between;margin-top:14px;font-weight:800"><span>إجمالي الالتزامات وحقوق الملكية</span><span>${fmt(totalLE)} ${C()}</span></div>
+          <div style="margin-top:12px;padding:10px 16px;border-radius:10px;background:${Math.abs(totalAssets-totalLE)<1?'var(--green-l)':'var(--red-l)'};color:${Math.abs(totalAssets-totalLE)<1?'var(--green)':'var(--red)'};font-size:.83rem;font-weight:700;text-align:center">${Math.abs(totalAssets-totalLE)<1?'✅ الميزانية متوازنة':'⚠️ فرق: '+fmt(Math.abs(totalAssets-totalLE))+' '+C()}</div>
+        </div>
+      </div>
+    </div>`;
+}
+
+// ==================== BRANCHES REPORT ====================
+function renderBranchesReport(){
+  let html='<table class="tbl"><thead><tr><th>الفرع</th><th>المبيعات</th><th>تكلفة البضاعة</th><th>المصروفات</th><th>صافي الربح</th><th>هامش الربح</th><th>الموظفون</th></tr></thead><tbody>';
+  DB.branches.forEach(b=>{
+    const s=totalSales(b.id);
+    const c=DB.sales.filter(x=>x.branch_id===b.id).reduce((a,x)=>{const p=DB.products.find(pr=>pr.id===x.product_id);return a+(p?p.cost*x.qty:0);},0);
+    const e=totalExpenses(b.id);
+    const emp=DB.employees.filter(x=>x.branch_id===b.id);
+    const pay=emp.reduce((a,em)=>a+(em.salary+em.housing+em.transport-(em.deductions||0)),0)*12;
+    const net=s-c-e-pay;
+    const margin=s>0?((net/s)*100).toFixed(1):0;
+    html+=`<tr><td><strong>${b.name}</strong><br><small style="color:var(--gray4)">${b.location||''}</small></td>
+    <td class="num pos">${fmt(s)} ${C()}</td><td class="num">${fmt(c)} ${C()}</td>
+    <td class="num neg">${fmt(e+pay)} ${C()}</td>
+    <td class="num ${net>=0?'pos':'neg'}"><strong>${fmt(net)} ${C()}</strong></td>
+    <td><span class="badge ${parseFloat(margin)>=20?'badge-green':parseFloat(margin)>=0?'badge-gold':'badge-red'}">${margin}%</span></td>
+    <td>${emp.length} موظف</td></tr>`;
+  });
+  html+='</tbody></table>';
+  if(!DB.branches.length) html='<p style="text-align:center;color:var(--gray4);padding:34px">أضف فروع أولاً</p>';
+  document.getElementById('branches-report-body').innerHTML=html;
+}
+
+// ==================== CASH FLOW ====================
+function renderCashflow(){
+  const months=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  const yr=DB.settings.year;
+  const inflow=Array(12).fill(0), outflow=Array(12).fill(0);
+  DB.journal.forEach(j=>{
+    const d=new Date(j.date);
+    if(d.getFullYear()===yr){
+      if(j.type==='debit') inflow[d.getMonth()]+=j.amount; else outflow[d.getMonth()]+=j.amount;
+    }
+  });
+  let running=0;
+  let rows='';
+  for(let i=0;i<12;i++){
+    const net=inflow[i]-outflow[i];
+    running+=net;
+    rows+=`<tr><td>${months[i]}</td><td class="num pos">${fmt(inflow[i])}</td><td class="num neg">${fmt(outflow[i])}</td>
+    <td class="num ${net>=0?'pos':'neg'}"><strong>${fmt(net)}</strong></td>
+    <td class="num ${running>=0?'pos':'neg'}">${fmt(running)}</td></tr>`;
+  }
+  const totalIn=inflow.reduce((a,v)=>a+v,0), totalOut=outflow.reduce((a,v)=>a+v,0);
+  document.getElementById('cashflow-body').innerHTML=`
+    <div class="kpi-grid">
+      <div class="kpi-card kc-green"><div class="kc-label">⬆️ إجمالي التدفق الداخل</div><div class="kc-value">${fmt(totalIn)}</div><div class="kc-sub">${C()} — سنة ${yr}</div></div>
+      <div class="kpi-card kc-red"><div class="kc-label">⬇️ إجمالي التدفق الخارج</div><div class="kc-value">${fmt(totalOut)}</div><div class="kc-sub">${C()}</div></div>
+      <div class="kpi-card kc-teal"><div class="kc-label">💹 صافي التدفق النقدي</div><div class="kc-value ${totalIn-totalOut>=0?'pos':'neg'}">${fmt(totalIn-totalOut)}</div><div class="kc-sub">${C()}</div></div>
+    </div>
+    <table class="tbl"><thead><tr><th>الشهر</th><th>وارد</th><th>صادر</th><th>صافي الشهر</th><th>الرصيد التراكمي</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+// ==================== SETTINGS ====================
+function renderSettings(){
+  document.getElementById('set-company').value=DB.settings.company||'';
+  document.getElementById('set-year').value=DB.settings.year||2025;
+  document.getElementById('set-currency').value=DB.settings.currency||'ر.س';
+  document.getElementById('set-capital').value=DB.settings.capital||0;
+}
+async function saveSettings(){
+  const company=document.getElementById('set-company').value||'PlayZone للألعاب';
+  const year=parseInt(document.getElementById('set-year').value)||2025;
+  const currency=document.getElementById('set-currency').value;
+  const capital=parseFloat(document.getElementById('set-capital').value)||0;
+  showLoading('جاري الحفظ...');
+  const existing=await sb.from('settings').select('id').limit(1);
+  if(existing.data&&existing.data.length>0){ await sb.from('settings').update({company,year,currency,capital}).eq('id',existing.data[0].id); }
+  else { await sb.from('settings').insert({company,year,currency,capital}); }
+  DB.settings={...DB.settings,company,year,currency,capital};
+  hideLoading();
+  document.getElementById('sb-company-name').textContent=company;
+  document.getElementById('sb-year-label').textContent=year;
+  document.getElementById('fiscal-badge').textContent='📅 '+year;
+  setPrintDates();
+  toast('تم حفظ الإعدادات بنجاح');
+}
+
+// ==================== BACKUP ====================
+function downloadBackup(){
+  const data=JSON.stringify(DB,null,2);
+  const blob=new Blob([data],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download='playzone_backup_'+today()+'.json';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  toast('تم تحميل النسخة الاحتياطية');
+}
+</script>
+</body>
+</html>
